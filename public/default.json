@@ -1,0 +1,16 @@
+{
+  "data": {
+    "title": "Report an issue",
+    "target": {"id": "example-business", "name": "Example business", "type": "business", "scope": "tradehome"},
+    "endpoint": "/api/contact/send/message",
+    "category": "report an issue",
+    "reasons": [
+      {"value": "incorrect-information", "label": "Incorrect information"},
+      {"value": "incorrect-location", "label": "Incorrect map location"},
+      {"value": "privacy", "label": "Privacy concern"},
+      {"value": "removal", "label": "Request removal"},
+      {"value": "other", "label": "Other"}
+    ]
+  },
+  "integration": {"requires": ["cloudflare"]}
+}

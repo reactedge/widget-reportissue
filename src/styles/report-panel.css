@@ -1,0 +1,14 @@
+.report-panel {
+    box-sizing: border-box;
+    max-width: 32rem;
+    padding: 1.25rem;
+    border: 1px solid #d5dbe2;
+    border-radius: .75rem;
+    background: var(--reactedge-surface, #fff);
+    color: var(--reactedge-text, #1d2735);
+    font: inherit;
+}
+.report-header h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+.report-target { display: grid; gap: .25rem; padding: .8rem; background: #f2f5f8; border-radius: .4rem; overflow-wrap: anywhere; }
+.report-target span { font-size: .85rem; color: #475569; }
+.report-verification { margin-top: .75rem; overflow-x: auto; }
