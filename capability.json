@@ -1,0 +1,19 @@
+{
+  "id": "reportissue",
+  "widget": "reportissue",
+  "description": "Allow visitors to send a contextual report about published content to the host without changing the content.",
+  "useCases": [
+    "Display the entity name and configured report reasons.",
+    "Render an accessible report form that works on narrow and wide screens.",
+    "Require a valid reply email address, a selected reason and a non-empty message before submission.",
+    "Keep submission disabled until runtime verification is available and returns a token.",
+    "Send the entity reference, selected reason and message using the existing Contact API payload.",
+    "Show sending progress and prevent duplicate submissions.",
+    "Show confirmation only after the configured endpoint accepts the report.",
+    "Preserve the entered data after a failed submission and require fresh verification before retrying.",
+    "Render translated labels and messages without changing technical identifiers.",
+    "Render a disabled report form from the public contract alone during server rendering and npm preview."
+  ],
+  "signals": {"consumes": [], "emits": []},
+  "runtime": {"rendering": ["client", "ssr"]}
+}
