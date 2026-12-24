@@ -23,7 +23,21 @@ The report asks for a reason, description and reply email. The email local part 
 
 All context is untrusted browser input: the receiving operator verifies the target and identity as appropriate before acting. The existing Contact API validates the payload and verifies Turnstile. The recipient and sender are server-owned. A 2xx response indicates accepted submission, not delivery, verification or resolution.
 
-The widget uses `integrations.cloudflare.siteKey` from the host runtime (only the public key). Missing runtime configuration disables submission. For local preview, generate an ignored `public/reactedge-runtime.json` as in ContactUs; a Cloudflare test key can be used with a mocked endpoint. Never send real test reports to production. SSR and npm preview render without runtime data.
+## Local development
+
+Run `mise run widget-dev -- reportissue` from the platform root. The LightDOM entry point takes `mount(element, contract, bootstrap, runtime)`. The contract declares `integration.requires: ["cloudflare"]`. The host supplies the public Turnstile site key in the fourth argument. Keep the verification secret on the server.
+
+The platform configuration generates the ignored file `widgets/reportissue/public/reactedge-runtime.json`. For isolated development with a mocked Contact API, create that file with the Turnstile test key below if it does not already exist.
+
+```json
+{
+  "integrations": {
+    "cloudflare": {"siteKey": "1x00000000000000000000AA"}
+  }
+}
+```
+
+A missing file or invalid site key configuration leaves the form disabled with a verification warning. SSR and npm preview render a disabled form from the contract alone. The local Vite server does not implement the Contact API. Use the mocked browser tests to exercise submission without sending reports to production.
 
 ## Public entry points
 

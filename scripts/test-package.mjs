@@ -1,14 +1,14 @@
-import {URL} from "node:url";
 import assert from "node:assert/strict";
 import {createElement} from "react";
 import {renderToString} from "react-dom/server";
-import {readFile} from "node:fs/promises";
+import {checkNpmPackage} from "../../../packages/widget-build/shared-resources/widget-preset/testNpmPackage.mjs";
+import {Widget} from "../dist/npm/index.js";
 import {WidgetComponent} from "../dist/npm/ssr.js";
+import contract from "../public/default.json" with {type: "json"};
 
-const metadata = JSON.parse(await readFile(new URL("../dist/npm/package.json", import.meta.url), "utf8"));
-const contract = JSON.parse(await readFile(new URL("../public/default.json", import.meta.url), "utf8"));
-assert.equal(metadata.name, "@reactedge/reportissue");
-assert.ok(metadata.exports["./ssr"].types);
-assert.ok(metadata.exports["./styles.css"]);
-assert.match(renderToString(createElement(WidgetComponent, {contract})), /Example business/);
-assert.match(renderToString(createElement(WidgetComponent, {contract})), /<fieldset disabled/);
+const id = checkNpmPackage({css: true});
+assert.equal(typeof Widget, "function");
+const html = renderToString(createElement(WidgetComponent, {contract}));
+assert.ok(html.includes(`reactedge-${id}`));
+assert.match(html, /Example business/);
+assert.match(html, /<fieldset disabled/);

@@ -1,6 +1,6 @@
+import {execFileSync} from "node:child_process";
 import {expect, test, type Page} from "@playwright/test";
 import sample from "../public/default.json" with {type: "json"};
-import {renderHtml} from "../src/bootstrap/ssr/render.tsx";
 
 const endpoint = "/test/report";
 const contract = {...sample, data: {...sample.data, endpoint}};
@@ -84,6 +84,31 @@ test("Keep submission disabled until runtime verification is available and retur
     await expect(button(page)).toBeDisabled();
 });
 
+test("Show a warning and disable the report form without contacting verification or submission services when verification configuration is missing.", async ({page}) => {
+    const requests: string[] = [];
+    await page.route("**/default.json", route => route.fulfill({json: contract}));
+    await page.route(url => url.hostname === "challenges.cloudflare.com" || url.pathname === endpoint, route => {
+        requests.push(route.request().url());
+        return route.abort();
+    });
+
+    for (const [scenario, response] of [
+        ["Runtime file missing", {status: 404}],
+        ["Verification integration missing", {json: {integrations: {}}}],
+        ["Blank site key", {json: {integrations: {cloudflare: {siteKey: " "}}}}],
+    ] as const) {
+        await test.step(scenario, async () => {
+            await page.route("**/reactedge-runtime.json", route => route.fulfill(response), {times: 1});
+            await page.goto("/?reactedge_debug=eager");
+            const widget = page.locator("reportissue-widget");
+            await expect(widget.getByRole("alert")).toHaveText("Verification is unavailable. Please try again later.");
+            await expect(widget.getByRole("combobox")).toBeDisabled();
+            await expect(button(page)).toBeDisabled();
+            expect(requests).toEqual([]);
+        });
+    }
+});
+
 test("Send the entity reference, selected reason and message using the existing Contact API payload.", async ({page}) => {
     await boot(page);
     await fill(page);
@@ -145,7 +170,17 @@ test("Render translated labels and messages without changing technical identifie
 });
 
 test("Render a disabled report form from the public contract alone during server rendering and npm preview.", async ({page}) => {
-    await page.setContent(renderHtml(sample));
+    // Run React's JSX transform outside Playwright's component transform.
+    const html = execFileSync(process.execPath, ["--import", "tsx", "--input-type=module", "-e", `
+        import {renderHtml} from "./src/bootstrap/ssr/render.tsx";
+        import contract from "./public/default.json" with {type: "json"};
+        process.stdout.write(renderHtml(contract));
+    `], {
+        cwd: new URL("../", import.meta.url),
+        env: {...process.env, TSX_TSCONFIG_PATH: "tsconfig.app.json"},
+        encoding: "utf8",
+    });
+    await page.setContent(html);
     await expect(page.getByText("Example business")).toBeVisible();
     await expect(button(page)).toBeDisabled();
 });

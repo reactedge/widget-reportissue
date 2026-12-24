@@ -7,6 +7,7 @@
     "Render an accessible report form that works on narrow and wide screens.",
     "Require a valid reply email address, a selected reason and a non-empty message before submission.",
     "Keep submission disabled until runtime verification is available and returns a token.",
+    "Show a warning and disable the report form without contacting verification or submission services when verification configuration is missing.",
     "Send the entity reference, selected reason and message using the existing Contact API payload.",
     "Show sending progress and prevent duplicate submissions.",
     "Show confirmation only after the configured endpoint accepts the report.",
